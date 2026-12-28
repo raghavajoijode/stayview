@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { RoomCategory, BedType, RoomFilters } from "@/types";
+import type { RoomCategory, BedType, RoomFilters, Amenity } from "@/types";
 import { trackClick } from "@/lib/analytics";
+import { AmenityFilter } from "./AmenityFilter";
 
 interface FilterBarProps {
   onFilterChange: (filters: RoomFilters) => void;
   initialFilters?: RoomFilters;
+  showAmenities?: boolean;
 }
 
 const CATEGORIES: { value: RoomCategory | ""; label: string }[] = [
@@ -35,22 +37,25 @@ const PRICE_RANGES = [
   { value: "5500-9999", label: "₹5,500+" },
 ];
 
-export function FilterBar({ onFilterChange, initialFilters = {} }: FilterBarProps) {
+export function FilterBar({ onFilterChange, initialFilters = {}, showAmenities = false }: FilterBarProps) {
   const [category, setCategory] = useState<RoomCategory | "">(initialFilters.category ?? "");
   const [bedType, setBedType] = useState<BedType | "">(initialFilters.bedType ?? "");
   const [priceRange, setPriceRange] = useState("");
   const [guests, setGuests] = useState<number | "">(initialFilters.guests ?? "");
+  const [amenities, setAmenities] = useState<Amenity[]>([]);
 
-  function applyFilters(updates: Partial<{ category: RoomCategory | ""; bedType: BedType | ""; priceRange: string; guests: number | "" }>) {
+  function applyFilters(updates: Partial<{ category: RoomCategory | ""; bedType: BedType | ""; priceRange: string; guests: number | ""; amenities: Amenity[] }>) {
     const newCategory = updates.category ?? category;
     const newBedType = updates.bedType ?? bedType;
     const newPriceRange = updates.priceRange ?? priceRange;
     const newGuests = updates.guests ?? guests;
+    const newAmenities = updates.amenities ?? amenities;
 
     const filters: RoomFilters = {};
     if (newCategory) filters.category = newCategory as RoomCategory;
     if (newBedType) filters.bedType = newBedType as BedType;
     if (newGuests) filters.guests = newGuests as number;
+    if (newAmenities.length > 0) filters.amenities = newAmenities;
 
     if (newPriceRange) {
       const [min, max] = newPriceRange.split("-").map(Number);
@@ -148,6 +153,15 @@ export function FilterBar({ onFilterChange, initialFilters = {} }: FilterBarProp
           </select>
         </div>
       </div>
+
+      {showAmenities && (
+        <AmenityFilter
+          onChange={(next) => {
+            setAmenities(next);
+            applyFilters({ amenities: next });
+          }}
+        />
+      )}
     </div>
   );
 }

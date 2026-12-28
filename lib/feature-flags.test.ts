@@ -1,5 +1,62 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { isFeatureEnabled, getAllFlags, getFlag } from "./feature-flags";
+
+const ROOM_LISTING_V2_FLAG = "room-listing-v2";
+const ROOM_LISTING_V2_ENV = "NEXT_PUBLIC_FF_ROOM_LISTING_V2";
+
+describe(`${ROOM_LISTING_V2_FLAG} flag`, () => {
+  let originalValue: string | undefined;
+
+  beforeEach(() => {
+    originalValue = process.env[ROOM_LISTING_V2_ENV];
+    delete process.env[ROOM_LISTING_V2_ENV];
+  });
+
+  afterEach(() => {
+    if (originalValue === undefined) {
+      delete process.env[ROOM_LISTING_V2_ENV];
+    } else {
+      process.env[ROOM_LISTING_V2_ENV] = originalValue;
+    }
+  });
+
+  it("is registered with enabled: false", () => {
+    const flag = getFlag(ROOM_LISTING_V2_FLAG);
+    expect(flag).toEqual({
+      key: ROOM_LISTING_V2_FLAG,
+      enabled: false,
+      description: "Room listing page V2 redesign (STAY-4)",
+    });
+  });
+
+  it("is off by default when the env var is unset (flag off)", () => {
+    expect(process.env[ROOM_LISTING_V2_ENV]).toBeUndefined();
+    expect(isFeatureEnabled(ROOM_LISTING_V2_FLAG)).toBe(false);
+  });
+
+  it(`is on when ${ROOM_LISTING_V2_ENV}="true" (flag on)`, () => {
+    process.env[ROOM_LISTING_V2_ENV] = "true";
+    expect(isFeatureEnabled(ROOM_LISTING_V2_FLAG)).toBe(true);
+  });
+
+  it(`is off when ${ROOM_LISTING_V2_ENV}="false" (flag off)`, () => {
+    process.env[ROOM_LISTING_V2_ENV] = "false";
+    expect(isFeatureEnabled(ROOM_LISTING_V2_FLAG)).toBe(false);
+  });
+
+  it.each(["yes", "1", "", "TRUE"])("falls back to the static default (off) when the env var is %j", (value) => {
+    process.env[ROOM_LISTING_V2_ENV] = value;
+    expect(isFeatureEnabled(ROOM_LISTING_V2_FLAG)).toBe(false);
+  });
+
+  it("reads the env var at call time, after the module is imported", () => {
+    expect(isFeatureEnabled(ROOM_LISTING_V2_FLAG)).toBe(false);
+    process.env[ROOM_LISTING_V2_ENV] = "true";
+    expect(isFeatureEnabled(ROOM_LISTING_V2_FLAG)).toBe(true);
+    delete process.env[ROOM_LISTING_V2_ENV];
+    expect(isFeatureEnabled(ROOM_LISTING_V2_FLAG)).toBe(false);
+  });
+});
 
 describe("isFeatureEnabled", () => {
   it("returns true for enabled flags", () => {

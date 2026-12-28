@@ -45,6 +45,10 @@ export function trackClick(pageName: string, element: string, properties?: Recor
   trackEvent(`${pageName}_${element}_click`, properties);
 }
 
+export function trackHover(pageName: string, element: string, properties?: Record<string, string | number | boolean>): void {
+  trackEvent(`${pageName}_${element}_hover`, properties);
+}
+
 export function trackFormSubmit(pageName: string, formName: string, properties?: Record<string, string | number | boolean>): void {
   trackEvent(`${pageName}_${formName}_submit`, properties);
 }

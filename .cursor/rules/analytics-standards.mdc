@@ -1,0 +1,23 @@
+---
+description: Analytics instrumentation standards for StayView pages and components
+globs: ["app/**/*.tsx", "components/**/*.tsx"]
+alwaysApply: false
+---
+
+# Analytics Standards
+
+## Single Client
+- `@/lib/analytics` is the only analytics client — use `trackPageView`, `trackClick`, `trackFormSubmit`, `trackEvent`
+- No second client, wrapper, SDK, or endpoint for V2 or any other feature; extend `lib/analytics.ts` if a helper is missing
+
+## Page Views
+- Exactly one `trackPageView` per page view, fired from the page itself — not from child components or render bodies
+- A flag-gated variant (e.g. V2) reuses the existing page name; it does not add a second page-view call
+
+## Event Names
+- Names follow `{page}_{element}_{action}` in snake_case, e.g. `room_listing_filter_category_click`
+- Pass only `page` and `element`; the action suffix (`_page_view`, `_click`, `_submit`) comes from `lib/analytics.ts`
+- No hand-built name strings via `trackEvent` when a typed helper covers the action
+
+## Client Only
+- Tracking calls live only in `'use client'` components — never in server components or module scope

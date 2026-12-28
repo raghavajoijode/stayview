@@ -64,6 +64,34 @@ describe("filterRooms", () => {
     expect(rooms.every((r) => r.amenities.includes("ocean-view") && r.amenities.includes("balcony"))).toBe(true);
   });
 
+  it("requires every selected amenity (AND semantics)", () => {
+    expect(filterRooms({ amenities: ["pet-friendly"] }).map((r) => r.slug)).toEqual([
+      "deluxe-ocean-double",
+      "family-grand-suite",
+    ]);
+    expect(filterRooms({ amenities: ["pet-friendly", "ocean-view"] }).map((r) => r.slug)).toEqual([
+      "deluxe-ocean-double",
+    ]);
+  });
+
+  it("returns all rooms for an empty amenities array", () => {
+    expect(filterRooms({ amenities: [] })).toEqual(getAllRooms());
+  });
+
+  it("narrows further when amenities are combined with a category", () => {
+    expect(filterRooms({ amenities: ["pool"] }).map((r) => r.slug)).toEqual([
+      "deluxe-ocean-double",
+      "family-grand-suite",
+    ]);
+    expect(filterRooms({ amenities: ["pool"], category: "suite" }).map((r) => r.slug)).toEqual([
+      "family-grand-suite",
+    ]);
+  });
+
+  it("returns no rooms for an impossible amenity combination", () => {
+    expect(filterRooms({ amenities: ["kitchen", "ocean-view"] })).toEqual([]);
+  });
+
   it("returns all rooms with empty filters", () => {
     const all = getAllRooms();
     const filtered = filterRooms({});

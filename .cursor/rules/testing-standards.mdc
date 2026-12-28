@@ -1,0 +1,24 @@
+---
+description: Testing standards for StayView unit, component, and end-to-end tests
+globs: ["**/*.test.ts", "**/*.test.tsx", "e2e/**/*.spec.ts"]
+alwaysApply: false
+---
+
+# Testing Standards
+
+## Unit & Component Tests
+- Vitest with Testing Library; files are `Name.test.ts(x)`, co-located next to the source they cover
+- Query by behaviour: `getByRole`, `getByLabelText`, `getByText` — never by Tailwind classes or DOM structure
+- Assert visible outcomes users rely on, not implementation details
+
+## Feature Flags
+- Any code that branches on `isFeatureEnabled` is tested with the flag on and off
+- Each flag state gets its own explicit test; neither state is left implicit
+
+## Assertion Integrity
+- Never weaken an assertion to force a pass (loosened matchers, `.skip`, `.only`, removed expectations, broad snapshots)
+- A failing test means the code or the requirement is wrong — fix that, not the test
+
+## End-to-End
+- `e2e/rooms.spec.ts` covers V1 and stays untouched
+- V2 scenarios go in a separate spec file under `e2e/`
